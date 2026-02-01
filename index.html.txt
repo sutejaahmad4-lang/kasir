@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kasir Gado-Gado</title>
+<style>
+  body { font-family: Arial; margin: 0; padding: 0; }
+  .topbar { padding: 10px; background:#222; color:#fff; display:flex; justify-content:space-between; align-items:center;}
+  .btn { padding:10px 12px; margin:4px; border:none; border-radius:6px; font-weight:600; }
+  .btn-primary { background:#2e86de; color:#fff; }
+  .btn-secondary { background:#ddd; color:#111; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; padding:8px; }
+  .card { border:1px solid #ddd; border-radius:8px; padding:10px; }
+  .row { display:flex; justify-content:space-between; margin:6px 0; }
+  .tag { font-size:12px; padding:2px 6px; border-radius:6px; border:1px solid #aaa; }
+  .tag-danger { color:#c00; border-color:#c00; }
+  .tag-ok { color:#090; border-color:#090; }
+  .hidden { display:none; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; padding:10px; }
+  .modal-content { background:#fff; border-radius:10px; width:100%; max-width:420px; padding:12px; }
+  .grid2 { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .btn-small { padding:8px 6px; font-size:12px; }
+  .active { background:#2ecc71; color:#fff; }
+  .inactive { background:#eee; color:#111; }
+  .foot { padding:10px; }
+  .ticket { white-space:pre-wrap; font-family:monospace; background:#f5f5f5; padding:10px; border-radius:8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <button class="btn btn-secondary" id="modeDi">DI</button>
+    <button class="btn btn-secondary" id="modeTa">TA</button>
+  </div>
+  <div>ORDER #<span id="orderNo">001</span></div>
+  <button class="btn btn-primary" id="printBtn">CETAK</button>
+</div>
+
+<div class="grid" id="orderGrid"></div>
+
+<div class="foot">
+  <button class="btn btn-secondary" id="addPack">+ Tambah Bungkus</button>
+  <button class="btn btn-secondary" id="resetBtn">Reset</button>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <b>Edit Bungkus <span id="modalIndex"></span></b>
+      <button class="btn btn-secondary" id="closeModal">X</button>
+    </div>
+    <hr>
+
+    <div class="row">
+      <div>Pedas</div>
+      <div id="spicyBtns" class="grid2"></div>
+    </div>
+
+    <div class="row">
+      <div>Karbo</div>
+      <div id="carbBtns" class="grid2"></div>
+    </div>
+
+    <div class="row">
+      <div>Telur</div>
+      <div>
+        <button class="btn btn-small inactive" id="eggYes">✓</button>
+        <button class="btn btn-small inactive" id="eggNo">X</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>Bumbu</div>
+      <div>
+        <button class="btn btn-small inactive" id="mixYes">Campur</button>
+        <button class="btn btn-small inactive" id="mixNo">Pisah</button>
+      </div>
+    </div>
+
+    <hr>
+    <b>Menu Khusus (opsional)</b>
+
+    <div style="margin-top:8px;">
+      <div style="font-size:13px; margin-bottom:6px;">Cuma pakai sayur</div>
+      <div class="grid2" id="vegBtns"></div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div style="font-size:13px; margin-bottom:6px;">Rasa (❌ / ➕)</div>
+      <div class="row">
+        <div>Gula</div>
+        <div>
+          <button class="btn btn-small inactive" id="sugarNo">❌</button>
+          <button class="btn btn-small inactive" id="sugarMore">➕</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>Garam</div>
+        <div>
+          <button class="btn btn-small inactive" id="saltNo">❌</button>
+          <button class="btn btn-small inactive" id="saltMore">➕</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>Air Asem</div>
+        <div>
+          <button class="btn btn-small inactive" id="asemNo">❌</button>
+          <button class="btn btn-small inactive" id="asemMore">➕</button>
+        </div>
+      </div>
+      <div class="row">
+        <div>Limo</div>
+        <div>
+          <button class="btn btn-small inactive" id="limeNo">❌</button>
+          <button class="btn btn-small inactive" id="limeMore">➕</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <div style="font-size:13px; margin-bottom:6px;">Bawang Goreng</div>
+      <div>
+        <button class="btn btn-small inactive" id="bgYes">ADA</button>
+        <button class="btn btn-small inactive" id="bgNo">❌</button>
+      </div>
+    </div>
+
+    <div style="margin-top:10px; text-align:right;">
+      <button class="btn btn-primary" id="saveModal">SIMPAN</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="ticketModal">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <b>Ticket (untuk dapur)</b>
+      <button class="btn btn-secondary" id="closeTicket">X</button>
+    </div>
+    <hr>
+    <div class="ticket" id="ticketText"></div>
+  </div>
+</div>
+
+<script>
+const vegList = [
+  { code:'TP', name:'Tahu' },
+  { code:'TG', name:'Tempe' },
+  { code:'TH', name:'Toge' },
+  { code:'PR', name:'Pare' },
+  { code:'KL', name:'Kol' },
+  { code:'LB', name:'Labu' },
+  { code:'KG', name:'Kangkung' },
+  { code:'JG', name:'Jagung' }
+];
+
+let orderNo = 1;
+let mode = 'DI'; // DI / TA
+let packs = [];
+
+function newPack() {
+  return {
+    spicy: 2,
+    carb: 'LN', // LN/NS/PL
+    egg: true,
+    mix: 'BC', // BC=campur BP=pisah
+    vegMode: 'DEFAULT', // DEFAULT / ONLY / TANPA
+    vegOnly: [],
+    vegNo: [],
+    sugar: 'NORMAL', // NORMAL / NO / MORE
+    salt: 'NORMAL',
+    asem: 'NORMAL',
+    lime: 'NORMAL',
+    bg: 'ADA' // ADA / NO
+  };
+}
+
+function renderGrid() {
+  const grid = document.getElementById('orderGrid');
+  grid.innerHTML = '';
+  packs.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const line1 = document.createElement('div');
+    line1.className = 'row';
+    line1.innerHTML = `<span><b>Bungkus ${i+1}</b></span><span><button class="btn btn-small btn-secondary" onclick="openModal(${i})">⚙️ KHUSUS</button></span>`;
+    card.appendChild(line1);
+
+    const line2 = document.createElement('div');
+    line2.textContent = `P${p.spicy} | ${p.carb} | ${p.egg ? 'TL ✓' : 'TL ❌'} | ${p.mix}`;
+    card.appendChild(line2);
+
+    const line3 = document.createElement('div');
+    line3.style.marginTop = '6px';
+    line3.textContent = renderVegLine(p);
+    card.appendChild(line3);
+
+    grid.appendChild(card);
+  });
+}
+
+function renderVegLine(p) {
+  if (p.vegMode === 'DEFAULT') return 'SAYUR: LENGKAP';
+  if (p.vegMode === 'ONLY') return 'SAYUR: ONLY ' + p.vegOnly.join(' ');
+  if (p.vegMode === 'TANPA') return 'SAYUR: TANPA ' + p.vegNo.join(' ');
+}
+
+function openModal(index) {
+  currentIndex = index;
+  document.getElementById('modalIndex').textContent = index + 1;
+
+  const p = packs[index];
+
+  // spicy buttons
+  const spicyBtns = document.getElementById('spicyBtns');
+  spicyBtns.innerHTML = '';
+  for (let i=0;i<=5;i++){
+    const b = document.createElement('button');
+    b.className = 'btn btn-small ' + (p.spicy===i ? 'active' : 'inactive');
+    b.textContent = i;
+    b.onclick = () => { p.spicy=i; renderModal(); };
+    spicyBtns.appendChild(b);
+  }
+
+  // carb buttons
+  const carbBtns = document.getElementById('carbBtns');
+  carbBtns.innerHTML = '';
+  ['LN','NS','PL'].forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-small ' + (p.carb===c ? 'active' : 'inactive');
+    b.textContent = c;
+    b.onclick = () => { p.carb=c; renderModal(); };
+    carbBtns.appendChild(b);
+  });
+
+  renderModal();
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function renderModal() {
+  const p = packs[currentIndex];
+
+  // egg
+  document.getElementById('eggYes').className = 'btn btn-small ' + (p.egg ? 'active' : 'inactive');
+  document.getElementById('eggNo').className = 'btn btn-small ' + (!p.egg ? 'active' : 'inactive');
+
+  // mix
+  document.getElementById('mixYes').className = 'btn btn-small ' + (p.mix==='BC' ? 'active' : 'inactive');
+  document.getElementById('mixNo').className = 'btn btn-small ' + (p.mix==='BP' ? 'active' : 'inactive');
+
+  // veg buttons
+  const vegBtns = document.getElementById('vegBtns');
+  vegBtns.innerHTML = '';
+  vegList.forEach(v => {
+    const used = p.vegMode === 'ONLY' ? p.vegOnly.includes(v.code) : p.vegMode === 'TANPA' ? p.vegNo.includes(v.code) : false;
+    const b = document.createElement('button');
+    b.className = 'btn btn-small ' + (used ? 'active' : 'inactive');
+    b.textContent = v.code;
+    b.onclick = () => {
+      if (p.vegMode === 'DEFAULT') {
+        p.vegMode = 'ONLY';
+        p.vegOnly = [];
+        p.vegNo = [];
+      }
+      if (p.vegMode === 'ONLY') {
+        const idx = p.vegOnly.indexOf(v.code);
+        if (idx>=0) p.vegOnly.splice(idx,1); else p.vegOnly.push(v.code);
+        if (p.vegOnly.length===0) p.vegMode='DEFAULT';
+      } else if (p.vegMode === 'TANPA') {
+        const idx = p.vegNo.indexOf(v.code);
+        if (idx>=0) p.vegNo.splice(idx,1); else p.vegNo.push(v.code);
+        if (p.vegNo.length===0) p.vegMode='DEFAULT';
+      }
+      renderModal();
+    };
+    vegBtns.appendChild(b);
+  });
+
+  // taste buttons
+  setToggle('sugarNo','sugarMore', p, 'sugar');
+  setToggle('saltNo','saltMore', p, 'salt');
+  setToggle('asemNo','asemMore', p, 'asem');
+  setToggle('limeNo','limeMore', p, 'lime');
+
+  // bg
+  document.getElementById('bgYes').className = 'btn btn-small ' + (p.bg==='ADA' ? 'active' : 'inactive');
+  document.getElementById('bgNo').className = 'btn btn-small ' + (p.bg==='NO' ? 'active' : 'inactive');
+
+  renderGrid();
+}
+
+function setToggle(noId, moreId, p, key) {
+  document.getElementById(noId).className = 'btn btn-small ' + (p[key]==='NO' ? 'active' : 'inactive');
+  document.getElementById(moreId).className = 'btn btn-small ' + (p[key]==='MORE' ? 'active' : 'inactive');
+}
+
+document.getElementById('eggYes').onclick = () => { packs[currentIndex].egg=true; renderModal(); };
+document.getElementById('eggNo').onclick = () => { packs[currentIndex].egg=false; renderModal(); };
+document.getElementById('mixYes').onclick = () => { packs[currentIndex].mix='BC'; renderModal(); };
+document.getElementById('mixNo').onclick = () => { packs[currentIndex].mix='BP'; renderModal(); };
+
+document.getElementById('sugarNo').onclick = () => { packs[currentIndex].sugar = packs[currentIndex].sugar==='NO' ? 'NORMAL' : 'NO'; renderModal(); };
+document.getElementById('sugarMore').onclick = () => { packs[currentIndex].sugar = packs[currentIndex].sugar==='MORE' ? 'NORMAL' : 'MORE'; renderModal(); };
+
+document.getElementById('saltNo').onclick = () => { packs[currentIndex].salt = packs[currentIndex].salt==='NO' ? 'NORMAL' : 'NO'; renderModal(); };
+document.getElementById('saltMore').onclick = () => { packs[currentIndex].salt = packs[currentIndex].salt==='MORE' ? 'NORMAL' : 'MORE'; renderModal(); };
+
+document.getElementById('asemNo').onclick = () => { packs[currentIndex].asem = packs[currentIndex].asem==='NO' ? 'NORMAL' : 'NO'; renderModal(); };
+document.getElementById('asemMore').onclick = () => { packs[currentIndex].asem = packs[currentIndex].asem==='MORE' ? 'NORMAL' : 'MORE'; renderModal(); };
+
+document.getElementById('limeNo').onclick = () => { packs[currentIndex].lime = packs[currentIndex].lime==='NO' ? 'NORMAL' : 'NO'; renderModal(); };
+document.getElementById('limeMore').onclick = () => { packs[currentIndex].lime = packs[currentIndex].lime==='MORE' ? 'NORMAL' : 'MORE'; renderModal(); };
+
+document.getElementById('bgYes').onclick = () => { packs[currentIndex].bg='ADA'; renderModal(); };
+document.getElementById('bgNo').onclick = () => { packs[currentIndex].bg='NO'; renderModal(); };
+
+document.getElementById('closeModal').onclick = () => { document.getElementById('modal').classList.add('hidden'); };
+document.getElementById('saveModal').onclick = () => { document.getElementById('modal').classList.add('hidden'); };
+
+document.getElementById('modeDi').onclick = () => { mode='DI'; document.getElementById('modeDi').classList.add('active'); document.getElementById('modeTa').classList.remove('active'); };
+document.getElementById('modeTa').onclick = () => { mode='TA'; document.getElementById('modeTa').classList.add('active'); document.getElementById('modeDi').classList.remove('active'); };
+
+document.getElementById('addPack').onclick = () => { packs.push(newPack()); renderGrid(); };
+document.getElementById('resetBtn').onclick = () => { packs=[]; packs.push(newPack()); renderGrid(); };
+
+document.getElementById('printBtn').onclick = () => {
+  const ticket = generateTicket();
+  document.getElementById('ticketText').textContent = ticket;
+  document.getElementById('ticketModal').classList.remove('hidden');
+};
+
+document.getElementById('closeTicket').onclick = () => { document.getElementById('ticketModal').classList.add('hidden'); };
+
+function generateTicket() {
+  let text = `ORDER #${String(orderNo).padStart(3,'0')} (${mode})\n`;
+  packs.forEach((p,i)=>{
+    text += `\n#${String(orderNo).padStart(3,'0')}-${i+1}\n`;
+    text += `GG | P${p.spicy} | ${p.carb} | ${p.egg ? 'TL' : '❌TL'} | ${p.mix}\n`;
+
+    // sayur
+    if (p.vegMode==='ONLY' && p.vegOnly.length>0) {
+      text += `SAYUR: ONLY ${p.vegOnly.join(' ')}\n`;
+    } else if (p.vegMode==='TANPA' && p.vegNo.length>0) {
+      text += `SAYUR: TANPA ${p.vegNo.join(' ')}\n`;
+    }
+
+    // rasa
+    if (p.sugar !== 'NORMAL') text += `GULA: ${p.sugar==='NO'?'❌':'➕'}\n`;
+    if (p.salt !== 'NORMAL') text += `GARAM: ${p.salt==='NO'?'❌':'➕'}\n`;
+    if (p.asem !== 'NORMAL') text += `ASEM: ${p.asem==='NO'?'❌':'➕'}\n`;
+    if (p.lime !== 'NORMAL') text += `LIMO: ${p.lime==='NO'?'❌':'➕'}\n`;
+
+    // bg
+    if (p.bg === 'NO') text += `BG: ❌\n`;
+  });
+  return text;
+}
+
+// init
+packs.push(newPack());
+renderGrid();
+</script>
+</body>
+</html>
